@@ -1,7 +1,17 @@
 [user]
 	name = Andi Barbour
 	email = abarbour@bnl.gov
-	useConfigOnly = true
 [include]
 	# Machine-specific settings (safe.directory, filesystem timestamps, ...)
 	path = ~/.gitconfig.local
+[color]
+    diff = auto
+    status = auto
+    branch = auto
+    interactive = auto
+    ui = true
+    pager = true
+[fetch]
+    prune = true
+[core]
+    pager = less -FRX

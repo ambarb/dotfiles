@@ -9,5 +9,12 @@ fi
 # export SYSTEMD_PAGER=
 
 # User specific aliases and functions
+alias grep='grep --color=auto'
+
+# Show the current git branch (in yellow) in the prompt
+if [ -f /usr/share/git-core/contrib/completion/git-prompt.sh ]; then
+	. /usr/share/git-core/contrib/completion/git-prompt.sh
+	PS1='[\u@\h \W\[\e[33m\]$(__git_ps1 " (%s)")\[\e[0m\]]\$ '
+fi
 
 # kinit # maybe leave this in and see #TODO

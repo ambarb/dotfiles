@@ -17,4 +17,35 @@ if [ -f /usr/share/git-core/contrib/completion/git-prompt.sh ]; then
 	PS1='[\u@\h \W\[\e[33m\]$(__git_ps1 " (%s)")\[\e[0m\]]\$ '
 fi
 
+# Pixi manifests that live outside the working directory.
+# Usage: pxe <name> <pixi-subcommand> [args]   e.g. pxe chxprofile shell
+declare -A PIXI_MANIFESTS=(
+	[chxprofile]="$HOME/Repos/chx-profile-collection/pixi.toml"
+	[chxsaturn]="/nsls2/data/chx/shared/pixi_envs/2026-3-2/pixi.toml"
+	[jupcurrent]="/nsls2/software/common/jupyter/kernel_envs/current/pixi.toml"
+)
+
+pxe() {
+	local name="$1" sub="$2"
+	if [ $# -eq 0 ]; then
+		local n
+		for n in "${!PIXI_MANIFESTS[@]}"; do
+			printf '%-12s %s\n' "$n" "${PIXI_MANIFESTS[$n]}"
+		done | sort
+		return 0
+	fi
+	if [ -z "${PIXI_MANIFESTS[$name]:-}" ]; then
+		echo "pxe: unknown name '$name' (run pxe with no arguments to list names)" >&2
+		return 1
+	fi
+	if [ $# -eq 1 ]; then
+		pixi workspace environment list --manifest-path "${PIXI_MANIFESTS[$name]}"
+		pixi task list --summary --manifest-path "${PIXI_MANIFESTS[$name]}"
+		return
+	fi
+	shift 2
+	pixi "$sub" --manifest-path "${PIXI_MANIFESTS[$name]}" "$@"
+}
+complete -W "${!PIXI_MANIFESTS[*]}" pxe
+
 # kinit # maybe leave this in and see #TODO
